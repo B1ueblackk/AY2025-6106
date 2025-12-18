@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ether Deposit Vault</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%); /* Green gradient for Deposit */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --highlight-color: #34d399;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 100%, #1e293b 0%, #0f172a 70%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 40px;
+            border-radius: 24px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        h2 {
+            font-weight: 300;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            font-size: 18px; /* Larger font for amount */
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            font-family: 'Inter', monospace;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--highlight-color);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        #result_area {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .result-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            color: var(--text-muted);
+        }
+
+        .result-value {
+            color: var(--text-main);
+            font-family: 'Inter', monospace;
+            text-align: right;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .result-value.highlight {
+            color: var(--highlight-color);
+            font-weight: 600;
+        }
+
+        .home-btn-container {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .home-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.5);
+            transition: all 0.3s;
+        }
+
+        .home-btn:hover {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        /* Loading Animation */
+        .loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        .loading::after {
+            content: "...";
+            animation: dots 1.5s infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: "."; }
+            40% { content: ".."; }
+            60%, 100% { content: "..."; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>ETHER DEPOSIT VAULT</h2>
+        <div class="subtitle">Securely store your assets on the blockchain</div>
+
+        <div class="input-group">
+            <label for="amount">Deposit Amount (ETH)</label>
+            <input type="number" id="amount" placeholder="0.00" step="0.01">
+        </div>
+
+        <button class="btn btn-primary" id="btn-deposit" onclick="deposit()">Execute Deposit</button>
+        <button class="btn btn-secondary" id="btn-view" onclick="view_transaction()">View Last Entry</button>
+
+        <div id="result_area">
+            <div class="result-row">
+                <span class="result-label">Last Depositor</span>
+                <span class="result-value" id="view_depositor">--</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Amount Stored</span>
+                <span class="result-value highlight" id="view_amount">0.00 ETH</span>
+            </div>
+        </div>
+
+        <form action="/main" method="post" class="home-btn-container">
+            <input type="submit" value="Return to Dashboard" class="home-btn">
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+    <script>
+        // ⚠️ Configuration
+        const contractAddress = "0xF7Cbb86dc5f71829C36b99178f994675d714A2Ab";
+
+        // ABI (Standardized)
+        const contractABI = [
+	{
+		"inputs": [],
+		"name": "deposit_money",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "amount",
+				"type": "uint256"
+			}
+		],
+		"name": "withdraw_money",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getContractBalance",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "lastAction",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "lastActor",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "lastAmount",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+];
+
+        let web3;
+        let contract;
+
+        // Initialize Global Objects
+        window.addEventListener('load', async () => {
+            if (window.ethereum) {
+                web3 = new Web3(window.ethereum);
+                contract = new web3.eth.Contract(contractABI, contractAddress);
+            } else {
+                alert("MetaMask not detected. Please install it.");
+            }
+        });
+
+        async function deposit() {
+            const btn = document.getElementById('btn-deposit');
+
+            try {
+                // UI: Start Loading
+                btn.innerText = "Processing Transaction";
+                btn.classList.add("loading");
+
+                // Network Check
+                const chainId = await web3.eth.getChainId();
+                if (chainId !== 1337 && chainId !== 5777) {
+                    alert("Network Error: Please switch to Ganache (Localhost).");
+                    resetBtn(btn, "Execute Deposit");
+                    return;
+                }
+
+                const accounts = await web3.eth.requestAccounts();
+                const amount = document.getElementById("amount").value;
+
+                if (!amount) {
+                    alert("Validation Error: Please enter an amount.");
+                    resetBtn(btn, "Execute Deposit");
+                    return;
+                }
+
+                const amountInWei = web3.utils.toWei(amount, 'ether');
+
+                // Contract Call (Value Transfer)
+                await contract.methods.deposit_money().send({
+                    from: accounts[0],
+                    value: amountInWei
+                });
+                const logData = {
+                    user: accounts[0],
+                    action: "Deposit",
+                    details: `Deposited ${amount} ETH into Vault` // 记录金额
+                };
+
+                fetch('/api/log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(logData)
+                }).then(response => console.log("Deposit log saved"));
+                alert("Success! Assets Deposited to Vault.");
+            } catch (error) {
+                console.error(error);
+                alert("Transaction Failed: " + error.message);
+            } finally {
+                // UI: Reset Button
+                resetBtn(btn, "Execute Deposit");
+            }
+        }
+
+        async function view_transaction() {
+            const btn = document.getElementById('btn-view');
+            const originalText = btn.innerText;
+            btn.innerText = "Fetching Data";
+            btn.classList.add("loading");
+
+            try {
+                const result = await contract.methods.deposit_view().call();
+                const ethAmount = web3.utils.fromWei(result[1], 'ether');
+
+                // Update UI
+                document.getElementById('view_depositor').innerText = truncateAddress(result[0]);
+                document.getElementById('view_amount').innerText = ethAmount + " ETH";
+
+                // Optional: Log total balance to console
+                const totalBalance = await contract.methods.getContractBalance().call();
+                console.log("Vault Total Balance:", web3.utils.fromWei(totalBalance, 'ether'), "ETH");
+
+            } catch (error) {
+                console.error(error);
+                alert("Failed to retrieve data.");
+            } finally {
+                btn.innerText = "View Last Entry";
+                btn.classList.remove("loading");
+            }
+        }
+
+        function resetBtn(btn, text) {
+            btn.innerText = text;
+            btn.classList.remove("loading");
+        }
+
+        // Helper: Format Address (0x123...abc)
+        function truncateAddress(address) {
+            if (!address || address === "0x0000000000000000000000000000000000000000") return "No Data";
+            return address.substring(0, 8) + "..." + address.substring(address.length - 6);
+        }
+    </script>
+</body>
+</html>

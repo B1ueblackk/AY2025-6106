@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Logs - 6101 DApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.75);
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+
+            /* 终端专用配色 */
+            --terminal-bg: #020617;
+            --terminal-text: #34d399; /* 黑客绿 */
+            --terminal-border: rgba(52, 211, 153, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px; /* 日志页面稍微宽一点 */
+            padding: 40px;
+            border-radius: 24px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 20px;
+            margin: 0;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 标题旁边的小绿点，模拟在线状态 */
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* === 核心：终端窗口样式 === */
+        .terminal-window {
+            background-color: var(--terminal-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-family: 'JetBrains Mono', monospace; /* 等宽字体 */
+            font-size: 14px;
+            color: var(--text-muted);
+            min-height: 150px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap; /* 保持换行格式 */
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* 模拟终端顶部的三个圆点 */
+        .terminal-header {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .red { background: #ef4444; }
+        .yellow { background: #f59e0b; }
+        .green { background: #10b981; }
+
+        /* 日志内容的样式 */
+        .log-content {
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* 突出显示变量 r 的内容 */
+        .log-highlight {
+            color: var(--terminal-text);
+            font-weight: 600;
+        }
+
+        /* 模拟光标闪烁 */
+        .cursor::after {
+            content: '_';
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* 按钮区域 */
+        form {
+            width: 100%;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="submit"]:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+        }
+
+        /* 滚动条美化 */
+        .terminal-window::-webkit-scrollbar {
+            width: 8px;
+        }
+        .terminal-window::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .terminal-window::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h2>System Activity Log</h2>
+        </header>
+
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div class="log-content">
+                <span>root@6101-dapp:~$ cat /var/log/user_activity</span><br>
+                <br>
+                <span class="log-highlight">{{ r }}</span>
+                <span class="cursor"></span>
+            </div>
+        </div>
+
+        <form action="/main" method="post">
+            <input type="submit" value="Return to Dashboard">
+        </form>
+    </div>
+
+</body>
+</html>

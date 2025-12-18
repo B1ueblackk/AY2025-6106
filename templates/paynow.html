@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ether Transfer Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0f172a; /* 深邃背景色 */
+            --card-bg: rgba(30, 41, 59, 0.7); /* 磨砂玻璃背景 */
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); /* 高级蓝紫渐变 */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --success-color: #10b981;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 40px;
+            border-radius: 24px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px); /* 核心特效：磨砂玻璃 */
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        h2 {
+            font-weight: 300;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box; /* 修复输入框宽度溢出 */
+            transition: all 0.3s ease;
+            font-family: 'Inter', monospace; /* 数字用等宽字体更好看 */
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        #result_area {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .result-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            color: var(--text-muted);
+        }
+
+        .result-value {
+            color: var(--text-main);
+            font-family: 'Inter', monospace;
+            text-align: right;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .result-value.highlight {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .home-btn-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .home-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .home-btn:hover {
+            opacity: 1;
+        }
+
+        /* 简单的 Loading 动画 */
+        .loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .loading::after {
+            content: "...";
+            animation: dots 1.5s infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: "."; }
+            40% { content: ".."; }
+            60%, 100% { content: "..."; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>ETHER TRANSFER</h2>
+
+        <div class="input-group">
+            <label for="payee">Recipient Address</label>
+            <input type="text" id="payee" placeholder="0x..." autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label for="amount">Amount (ETH)</label>
+            <input type="number" id="amount" placeholder="0.00" step="0.01">
+        </div>
+
+        <button class="btn btn-primary" id="btn-transfer" onclick="transfer()">Execute Transfer</button>
+        <button class="btn btn-secondary" id="btn-view" onclick="view_transaction()">View Last Transaction</button>
+
+        <div id="result_area">
+            <div class="result-row">
+                <span class="result-label">Sender</span>
+                <span class="result-value" id="view_payer">--</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Recipient</span>
+                <span class="result-value" id="view_payee">--</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Value</span>
+                <span class="result-value highlight" id="view_amount">0.00 ETH</span>
+            </div>
+        </div>
+
+        <form action="/main" method="post" class="home-btn-container">
+            <input type="submit" value="Return to Dashboard" class="home-btn">
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+    <script>
+        // ⚠️ Configuration
+        const contractAddress = "0x790983c0a11fb0c3E5d7FF47ccc3Ce10d65F3D4B";
+
+        // ABI
+        const contractABI = [
+            {
+               "inputs": [], "name": "lastAmount", "outputs": [{"internalType": "uint256","name": "","type": "uint256"}], "stateMutability": "view", "type": "function"
+            },
+            {
+               "inputs": [], "name": "lastPayee", "outputs": [{"internalType": "address","name": "","type": "address"}], "stateMutability": "view", "type": "function"
+            },
+            {
+               "inputs": [], "name": "lastPayer", "outputs": [{"internalType": "address","name": "","type": "address"}], "stateMutability": "view", "type": "function"
+            },
+            {
+               "inputs": [{"internalType": "address payable","name": "payee_input","type": "address"}], "name": "transfer_money", "outputs": [], "stateMutability": "payable", "type": "function"
+            },
+            {
+               "inputs": [], "name": "transfer_view", "outputs": [{"internalType": "address","name": "","type": "address"}, {"internalType": "address","name": "","type": "address"}, {"internalType": "uint256","name": "","type": "uint256"}], "stateMutability": "view", "type": "function"
+            }
+        ];
+
+        let web3;
+        let contract;
+
+        // Initialize on Load
+        window.addEventListener('load', async () => {
+            if (window.ethereum) {
+                web3 = new Web3(window.ethereum);
+                contract = new web3.eth.Contract(contractABI, contractAddress);
+            } else {
+                alert("MetaMask not detected. Please install it to use this DApp.");
+            }
+        });
+
+        async function transfer() {
+            const btn = document.getElementById('btn-transfer');
+
+            try {
+                // UI: Start Loading
+                btn.innerText = "Processing";
+                btn.classList.add("loading");
+
+                const chainId = await web3.eth.getChainId();
+                if (chainId !== 1337 && chainId !== 5777) {
+                    alert("Network Error: Please switch to Ganache (Localhost 7545/8545).");
+                    resetBtn(btn);
+                    return;
+                }
+
+                const accounts = await web3.eth.requestAccounts();
+                const payee = document.getElementById("payee").value;
+                const amount = document.getElementById("amount").value;
+
+                if(!payee || !amount) {
+                    alert("Validation Error: Please fill in all fields.");
+                    resetBtn(btn);
+                    return;
+                }
+
+                const amountInWei = web3.utils.toWei(amount, 'ether');
+
+                // Contract Call
+                await contract.methods.transfer_money(payee).send({
+                    from: accounts[0],
+                    value: amountInWei
+                });
+                const logData = {
+                    user: accounts[0], // 当前操作的用户
+                    action: "Transfer",
+                    details: `Sent ${amount} ETH to ${payee}` // 记录金额和收款人
+                };
+
+                // 发送给 Flask 后端
+                fetch('/api/log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(logData)
+                }).then(response => console.log("Log saved to DB"));
+
+                alert("Success! Transaction Confirmed.");
+            } catch (error) {
+                console.error(error);
+                alert("Transaction Failed: " + error.message);
+            } finally {
+                // UI: Stop Loading
+                resetBtn(btn);
+            }
+        }
+
+        function resetBtn(btn) {
+            btn.innerText = "Execute Transfer";
+            btn.classList.remove("loading");
+        }
+
+        async function view_transaction() {
+            const btn = document.getElementById('btn-view');
+            const originalText = btn.innerText;
+            btn.innerText = "Fetching...";
+
+            try {
+                const result = await contract.methods.transfer_view().call();
+                const ethAmount = web3.utils.fromWei(result[2], 'ether');
+
+                // Update UI with truncation for long addresses
+                document.getElementById('view_payer').innerText = truncateAddress(result[0]);
+                document.getElementById('view_payee').innerText = truncateAddress(result[1]);
+                document.getElementById('view_amount').innerText = ethAmount + " ETH";
+            } catch (error) {
+                console.error(error);
+                alert("Failed to fetch transaction data.");
+            } finally {
+                btn.innerText = originalText;
+            }
+        }
+
+        // Helper to make addresses look cleaner (e.g., 0x123...abc)
+        function truncateAddress(address) {
+            if (!address) return "--";
+            return address.substring(0, 6) + "..." + address.substring(address.length - 4);
+        }
+    </script>
+</body>
+</html>

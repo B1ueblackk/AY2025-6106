@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Logs - 6101 DApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.75);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+
+            /* 终端配色 */
+            --terminal-bg: #0d1117; /* 深黑背景 */
+            --terminal-text: #34d399; /* 高亮绿 */
+            --terminal-dim: #6e7681; /* 暗灰色，用于非重要信息 */
+            --terminal-header: #161b22;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 100%, #1e293b 0%, #0f172a 70%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px; /*稍微加宽，让长地址能在一行显示*/
+            padding: 40px;
+            border-radius: 24px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            /* 确保容器内的内容默认左对齐，或者不影响子元素 */
+            text-align: left;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 18px;
+            margin: 0;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            margin-right: 12px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        /* === 终端窗口 === */
+        .terminal-window {
+            background-color: var(--terminal-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-bar {
+            background: var(--terminal-header);
+            padding: 10px 16px;
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background-color: #ff5f56; }
+        .yellow { background-color: #ffbd2e; }
+        .green { background-color: #27c93f; }
+
+        /* === 日志内容核心样式 === */
+        .log-content {
+            padding: 20px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace; /* 必须用等宽字体 */
+            font-size: 13px; /* 稍微调小字号 */
+            line-height: 1.6;
+            color: var(--text-muted);
+            min-height: 250px;
+            max-height: 500px;
+            overflow-y: auto;
+
+            /* 关键：强制左对齐，并保留换行符 */
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-all; /* 防止长地址撑破布局 */
+        }
+
+        /* 模拟系统启动信息的样式 */
+        .sys-info {
+            color: var(--terminal-dim);
+            margin-bottom: 15px;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        /* 数据库传来的日志数据样式 */
+        .log-data {
+            color: var(--terminal-text); /* 绿色高亮 */
+            text-shadow: 0 0 5px rgba(52, 211, 153, 0.3); /* 淡淡的荧光效果 */
+        }
+
+        /* 光标 */
+        .cursor::after {
+            content: '▋';
+            color: var(--terminal-text);
+            animation: blink 1s step-end infinite;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* 按钮 */
+        form { margin: 0; }
+        input[type="submit"] {
+            width: 100%;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        input[type="submit"]:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* 滚动条美化 */
+        .log-content::-webkit-scrollbar { width: 8px; }
+        .log-content::-webkit-scrollbar-track { background: var(--terminal-bg); }
+        .log-content::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; border: 2px solid var(--terminal-bg); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h2>System Activity Log</h2>
+        </div>
+
+        <div class="terminal-window">
+            <div class="terminal-bar">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+
+<div class="log-content"><div class="sys-info">
+> SYSTEM INIT... [OK]<br>
+> CONNECTING TO DATABASE... [OK]<br>
+> FETCHING TRANSACTION RECORDS...
+<br>--------------------------------------------------<br>
+</div><span class="log-data">{{ r }}</span><span class="cursor"></span></div>
+
+        <form action="/main" method="post">
+            <input type="submit" value="Return to Dashboard">
+        </form>
+    </div>
+
+</body>
+</html>
